@@ -41,6 +41,20 @@ The application supports document ingestion, text extraction, chunking, embeddin
 | Numerical Processing | NumPy |
 | Version Control | Git and GitHub |
 
+## Application Screenshots
+
+### 1. Streamlit Application — Document Question Answering
+
+The Streamlit interface allows users to upload enterprise documents, ask natural-language questions, and view AI-generated answers with source references.
+
+![Enterprise Knowledge Agent - Streamlit Question Answering](docs/screenshots/qa-demo.png)
+
+### 2. FastAPI — Interactive API Documentation
+
+The FastAPI Swagger interface provides interactive documentation for document management, health checks, and question-answering endpoints.
+
+![Enterprise Knowledge Agent - FastAPI Swagger UI](docs/screenshots/api-documentation.png)
+
 ## System Architecture
 
 The application follows a modular architecture that separates frontend interaction, API handling, document ingestion, retrieval, generation, and persistent storage.
@@ -128,159 +142,4 @@ flowchart TB
 
 1. The user submits a natural-language question.
 2. FastAPI validates the request and authentication.
-3. The embedding service converts the question into a vector.
-4. The retriever searches FAISS for relevant document chunks.
-5. Similarity scores are evaluated against the configured threshold.
-6. Relevant chunks are selected and passed to the generation service.
-7. The OpenAI language model generates an answer using the retrieved context.
-8. The application validates source references and returns the answer with source information.
-
-If sufficient supporting context is unavailable, the application returns an insufficient-context response instead of generating an unsupported answer.
-
-For the detailed architecture, ingestion workflow, question-answering workflow, and document-management workflow, see [System Architecture Documentation](docs/architecture/architecture.md).
-
-## Project Structure
-
-```text
-enterprise-knowledge-agent/
-│
-├── backend/
-│   ├── __init__.py
-│   └── app/
-│       ├── api/
-│       │   ├── auth.py
-│       │   ├── documents.py
-│       │   ├── health.py
-│       │   └── qa.py
-│       │
-│       ├── config/
-│       │   └── settings.py
-│       │
-│       ├── generation/
-│       │   └── generation_service.py
-│       │
-│       ├── ingestion/
-│       │   ├── document_loader.py
-│       │   ├── chunker.py
-│       │   └── text_cleaner.py
-│       │
-│       ├── models/
-│       │
-│       ├── retrieval/
-│       │   ├── retriever.py
-│       │   └── vector_store.py
-│       │
-│       ├── schemas/
-│       │   └── qa_schema.py
-│       │
-│       ├── services/
-│       │   ├── document_service.py
-│       │   ├── embedding_service.py
-│       │   └── qa_service.py
-│       │
-│       ├── utils/
-│       │
-│       └── main.py
-│
-├── frontend/
-│   └── app.py
-│
-├── tests/
-│   ├── sample_documents/
-│   │   ├── sample.md
-│   │   └── sample.txt
-│   ├── test_auth.py
-│   ├── test_chunker.py
-│   ├── test_document_loader.py
-│   ├── test_document_management_integration.py
-│   ├── test_documents_api.py
-│   ├── test_embedding_service.py
-│   ├── test_generation_service.py
-│   ├── test_health_api.py
-│   ├── test_ingestion_service.py
-│   ├── test_qa_api.py
-│   ├── test_qa_service.py
-│   ├── test_retriever.py
-│   ├── test_settings.py
-│   ├── test_text_cleaner.py
-│   └── test_vector_store.py
-│
-├── docs/
-│   ├── architecture/
-│   │   └── architecture.md
-│   ├── API_DOCUMENTATION.md
-│   └── TESTING.md
-│
-├── .env.example
-├── .gitignore
-├── requirements.txt
-└── README.md
-```
-
-Runtime directories such as `data/uploads/` and `data/vector_store/` are created locally and excluded from Git.
-
-## Installation and Setup
-
-### Prerequisites
-
-- Python 3.11
-- pip
-- Git
-- OpenAI API key
-
-### Step 1: Clone the repository
-
-```bash
-git clone https://github.com/AbhinavSunnny/Enterprise-knowledge-agent.git
-
-cd Enterprise-knowledge-agent
-```
-
-### Step 2: Create a virtual environment
-
-```bash
-python3.11 -m venv venv
-```
-
-Activate it on macOS or Linux:
-
-```bash
-source venv/bin/activate
-```
-
-### Step 3: Install dependencies
-
-```bash
-python -m pip install --upgrade pip
-
-python -m pip install -r requirements.txt
-```
-
-### Step 4: Configure environment variables
-
-Create your local environment file:
-
-```bash
-cp .env.example .env
-```
-
-Update `.env` with your actual OpenAI API key and a private document API key.
-
-Required configuration:
-
-```env
-OPENAI_API_KEY=your_openai_api_key
-OPENAI_CHAT_MODEL=gpt-4o-mini
-OPENAI_EMBEDDING_MODEL=text-embedding-3-small
-
-CHUNK_SIZE=1000
-CHUNK_OVERLAP=200
-
-TOP_K=5
-SIMILARITY_THRESHOLD=0.30
-
-MAX_UPLOAD_SIZE_MB=20
-
-DOCUMENT_API_KEY=your_secure_api_key
-
-API_BASE_URL=http://127.0.0.1:8000
+3. The embedding
