@@ -1,0 +1,27 @@
+# Backend
+fastapi
+uvicorn[standard]
+python-multipart
+
+# Frontend
+streamlit
+
+# OpenAI and configuration
+openai
+python-dotenv
+pydantic-settings
+
+# Document processing
+pymupdf
+python-docx
+
+# Text chunking
+langchain-text-splitters
+
+# Vector database
+faiss-cpu
+numpy
+
+# Testing
+pytest
+httpx

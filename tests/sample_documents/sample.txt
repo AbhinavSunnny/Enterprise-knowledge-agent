@@ -1,0 +1,7 @@
+Enterprise Knowledge Agent
+
+This project is designed to help employees retrieve information
+from company documents.
+
+Employees are entitled to 20 days of annual leave.
+Leave requests require manager approval.

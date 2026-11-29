@@ -1,0 +1,39 @@
+
+# Python environments
+venv/
+.venv/
+
+# Environment secrets
+.env
+.env.*
+
+# Allow example environment configuration
+!.env.example
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# IDE files
+.vscode/
+.idea/
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Uploaded documents
+data/uploads/*
+!data/uploads/.gitkeep
+
+# FAISS vector storage
+data/vector_store/*
+!data/vector_store/.gitkeep
+
+# FAISS backups
+data/vector_store_backup/
+
+# Temporary files
+*.tmp
+.DS_Store
