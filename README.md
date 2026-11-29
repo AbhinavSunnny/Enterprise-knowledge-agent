@@ -4,15 +4,7 @@ An AI-powered Enterprise Knowledge Agent that enables employees to search intern
 
 The application supports document ingestion, text extraction, chunking, embedding generation, semantic retrieval, and LLM-based answer generation with source references.
 
-## 1. Project Overview
-
-Enterprise Knowledge Agent is a document question-answering application designed to help users retrieve information from organizational documents.
-
-Users can upload documents, ask natural-language questions, and receive answers generated using relevant document content.
-
-The application uses a RAG architecture to improve answer relevance and reduce unsupported responses.
-
-### Key Features
+## Key Features
 
 - Upload and process PDF, DOCX, TXT, and Markdown documents.
 - Extract and clean document text.
@@ -29,13 +21,14 @@ The application uses a RAG architecture to improve answer relevance and reduce u
 - Interactive Streamlit frontend.
 - Automated backend testing using Pytest.
 
-## 2. Technology Stack
+## Technology Stack
 
 | Component | Technology |
 |---|---|
 | Programming Language | Python 3.11 |
 | Backend Framework | FastAPI |
 | Frontend | Streamlit |
+| API Server | Uvicorn |
 | LLM Integration | OpenAI API |
 | Chat Model | gpt-4o-mini |
 | Embedding Model | text-embedding-3-small |
@@ -46,21 +39,90 @@ The application uses a RAG architecture to improve answer relevance and reduce u
 | Configuration | python-dotenv, pydantic-settings |
 | Testing | Pytest, HTTPX |
 | Numerical Processing | NumPy |
+| Version Control | Git and GitHub |
 
-## 3. System Architecture
+## System Architecture
 
-The application follows a modular architecture.
+The application follows a modular architecture that separates frontend interaction, API handling, document ingestion, retrieval, generation, and persistent storage.
+
+### High-Level Architecture
+
+```mermaid
+flowchart TB
+    USER[User]
+    UI[Streamlit Frontend]
+
+    subgraph API["FastAPI Backend"]
+        AUTH[API Key Authentication]
+        DOCAPI[Document Management API]
+        QAAPI[Question Answering API]
+        HEALTH[Health API]
+    end
+
+    subgraph INGEST["Document Ingestion"]
+        DOCSERVICE[Document Service]
+        LOADER[Document Loader]
+        CLEANER[Text Cleaner]
+        CHUNKER[Text Chunker]
+    end
+
+    subgraph RAG["Retrieval and Generation"]
+        EMBED[OpenAI Embedding Service]
+        RETRIEVER[Retriever]
+        VECTOR[FAISS Vector Store]
+        QASERVICE[QA Service]
+        GENERATION[Generation Service]
+        LLM[OpenAI Chat Model]
+    end
+
+    subgraph STORAGE["Persistent Storage"]
+        FILES[Uploaded Documents]
+        INDEX[(FAISS Index)]
+        META[(JSON Metadata)]
+    end
+
+    USER --> UI
+    UI --> API
+    API --> AUTH
+    AUTH --> DOCAPI
+    AUTH --> QAAPI
+    API --> HEALTH
+
+    DOCAPI --> FILES
+    DOCAPI --> DOCSERVICE
+    DOCSERVICE --> LOADER
+    LOADER --> CLEANER
+    CLEANER --> CHUNKER
+    CHUNKER --> EMBED
+    EMBED --> VECTOR
+    VECTOR --> INDEX
+    VECTOR --> META
+
+    QAAPI --> QASERVICE
+    QASERVICE --> RETRIEVER
+    RETRIEVER --> EMBED
+    RETRIEVER --> VECTOR
+    RETRIEVER --> GENERATION
+    GENERATION --> LLM
+    LLM --> GENERATION
+    GENERATION --> QASERVICE
+    QASERVICE --> QAAPI
+    QAAPI --> UI
+    UI --> USER
+```
 
 ### Document Ingestion Pipeline
 
 1. The user uploads a document through the Streamlit interface.
 2. FastAPI receives and validates the uploaded file.
-3. The document loader extracts its text.
-4. The text cleaner normalizes the extracted content.
-5. The chunker divides the content into smaller text segments.
-6. The embedding service generates vector embeddings using OpenAI.
-7. FAISS stores the embeddings along with document metadata.
-8. The vector database is persisted locally.
+3. The uploaded file is saved and its SHA-256 hash is calculated.
+4. Duplicate detection checks whether the document already exists.
+5. The document loader extracts its text.
+6. The text cleaner normalizes the extracted content.
+7. The chunker divides the content into smaller text segments.
+8. The embedding service generates vector embeddings using OpenAI.
+9. FAISS stores the embeddings along with document metadata.
+10. The vector database is persisted locally.
 
 ### Question Answering Pipeline
 
@@ -69,18 +131,21 @@ The application follows a modular architecture.
 3. The embedding service converts the question into a vector.
 4. The retriever searches FAISS for relevant document chunks.
 5. Similarity scores are evaluated against the configured threshold.
-6. Relevant chunks are passed to the generation service.
+6. Relevant chunks are selected and passed to the generation service.
 7. The OpenAI language model generates an answer using the retrieved context.
 8. The application validates source references and returns the answer with source information.
 
 If sufficient supporting context is unavailable, the application returns an insufficient-context response instead of generating an unsupported answer.
 
-## 4. Project Structure
+For the detailed architecture, ingestion workflow, question-answering workflow, and document-management workflow, see [System Architecture Documentation](docs/architecture/architecture.md).
+
+## Project Structure
 
 ```text
 enterprise-knowledge-agent/
 │
 ├── backend/
+│   ├── __init__.py
 │   └── app/
 │       ├── api/
 │       │   ├── auth.py
@@ -99,6 +164,8 @@ enterprise-knowledge-agent/
 │       │   ├── chunker.py
 │       │   └── text_cleaner.py
 │       │
+│       ├── models/
+│       │
 │       ├── retrieval/
 │       │   ├── retriever.py
 │       │   └── vector_store.py
@@ -111,6 +178,8 @@ enterprise-knowledge-agent/
 │       │   ├── embedding_service.py
 │       │   └── qa_service.py
 │       │
+│       ├── utils/
+│       │
 │       └── main.py
 │
 ├── frontend/
@@ -118,6 +187,8 @@ enterprise-knowledge-agent/
 │
 ├── tests/
 │   ├── sample_documents/
+│   │   ├── sample.md
+│   │   └── sample.txt
 │   ├── test_auth.py
 │   ├── test_chunker.py
 │   ├── test_document_loader.py
@@ -134,18 +205,21 @@ enterprise-knowledge-agent/
 │   ├── test_text_cleaner.py
 │   └── test_vector_store.py
 │
-├── data/
-│   ├── uploads/
-│   └── vector_store/
-│
 ├── docs/
+│   ├── architecture/
+│   │   └── architecture.md
+│   ├── API_DOCUMENTATION.md
+│   └── TESTING.md
+│
 ├── .env.example
 ├── .gitignore
 ├── requirements.txt
 └── README.md
 ```
 
-## 5. Installation and Setup
+Runtime directories such as `data/uploads/` and `data/vector_store/` are created locally and excluded from Git.
+
+## Installation and Setup
 
 ### Prerequisites
 
@@ -157,8 +231,9 @@ enterprise-knowledge-agent/
 ### Step 1: Clone the repository
 
 ```bash
-git clone <YOUR_GITHUB_REPOSITORY_URL>
-cd enterprise-knowledge-agent
+git clone https://github.com/AbhinavSunnny/Enterprise-knowledge-agent.git
+
+cd Enterprise-knowledge-agent
 ```
 
 ### Step 2: Create a virtual environment
@@ -177,6 +252,7 @@ source venv/bin/activate
 
 ```bash
 python -m pip install --upgrade pip
+
 python -m pip install -r requirements.txt
 ```
 
@@ -208,147 +284,3 @@ MAX_UPLOAD_SIZE_MB=20
 DOCUMENT_API_KEY=your_secure_api_key
 
 API_BASE_URL=http://127.0.0.1:8000
-```
-
-Never commit your actual `.env` file or API credentials.
-
-## 6. Running the Application
-
-### Start the FastAPI backend
-
-From the project root:
-
-```bash
-python -m uvicorn backend.app.main:app --reload
-```
-
-Backend URL:
-
-http://127.0.0.1:8000
-
-Swagger API documentation:
-
-http://127.0.0.1:8000/docs
-
-Health endpoint:
-
-http://127.0.0.1:8000/health/
-
-### Start the Streamlit frontend
-
-Open another terminal, activate the virtual environment, and run:
-
-```bash
-python -m streamlit run frontend/app.py
-```
-
-The Streamlit application will be available at the local URL displayed in your terminal, normally:
-
-http://localhost:8501
-
-## 7. API Endpoints
-
-The application exposes the following main endpoints.
-
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/` | Root endpoint |
-| GET | `/health/` | Health check |
-| POST | `/documents/upload` | Upload and ingest a document |
-| GET | `/documents/` | List indexed documents |
-| GET | `/documents/{document_id}` | Retrieve document details |
-| DELETE | `/documents/{document_id}` | Delete an indexed document |
-| POST | `/qa/ask` | Ask a question using RAG |
-
-Protected endpoints require the `X-API-Key` request header.
-
-### Example: Ask a Question
-
-Request:
-
-```http
-POST /qa/ask
-X-API-Key: your_document_api_key
-Content-Type: application/json
-```
-
-Request body:
-
-```json
-{
-  "question": "How many annual leave days are employees entitled to?"
-}
-```
-
-The response includes the generated answer, source information, similarity scores, and processing status.
-
-## 8. Document Management
-
-The application supports document lifecycle management.
-
-- Duplicate detection using SHA-256 hashes.
-- Document listing with chunk counts.
-- Retrieval of document metadata.
-- Deletion of document vectors and metadata.
-- Persistent FAISS storage.
-
-Deleting an indexed document removes its vectors and metadata from the vector database. The original uploaded file is not automatically deleted.
-
-## 9. Testing
-
-The project includes unit tests, API tests, service tests, and a real FAISS integration test.
-
-Run the complete test suite:
-
-```bash
-python -m pytest -q
-```
-
-Run tests with detailed output:
-
-```bash
-python -m pytest -v
-```
-
-Run the FAISS document-management integration test:
-
-```bash
-python -m pytest tests/test_document_management_integration.py -v
-```
-
-### Validation Scenarios
-
-- Successful document ingestion.
-- Unsupported and invalid document handling.
-- Duplicate document detection.
-- Document listing and retrieval.
-- Document deletion.
-- Successful question answering.
-- Questions with insufficient document context.
-- Similarity-based retrieval.
-- Irrelevant question handling.
-- API authentication.
-- Vector database persistence and reload.
-
-### Test Results
-
-The backend test suite has successfully completed with:
-
-**130 tests passed.**
-
-## 10. Security and Configuration
-
-- API credentials are loaded through environment variables.
-- `.env` is excluded from Git.
-- `.env.example` provides a safe configuration template.
-- API endpoints use API-key authentication.
-- Uploaded documents and local vector database files are excluded from Git.
-- Document upload size is configurable.
-
-## 11. Future Enhancements
-
-Potential future improvements include:
-
-- Support for additional document formats.
-- Advanced hybrid retrieval using keyword and semantic search.
-- Reranking for improved retrieval relevance
